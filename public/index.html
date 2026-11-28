@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Key Manager</title>
+    <style>
+        body { font-family: Arial; background: #121212; color: white; padding: 20px; }
+        .box { background: #1e1e1e; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        input { width: 90%; padding: 10px; margin: 10px 0; border-radius: 5px; border: none; }
+        button { background: #238636; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        button.delete { background: #da3633; }
+    </style>
+</head>
+<body>
+    <h2>Key Manager Dashboard</h2>
+
+    <div class="box">
+        <h3>Nayi Key Generate Karein</h3>
+        <input type="password" id="adminPass" placeholder="Admin Password daalein">
+        <button onclick="generateKey()">Generate Key</button>
+        <p id="genResult" style="color: yellow;"></p>
+    </div>
+
+    <div class="box">
+        <h3>Active Keys (Delete karne ke liye)</h3>
+        <input type="password" id="deletePass" placeholder="Admin Password daalein">
+        <input type="text" id="keyToDelete" placeholder="Key paste karein jo delete karni hai">
+        <button class="delete" onclick="deleteKey()">Delete/Reset Key</button>
+        <p id="delResult" style="color: red;"></p>
+    </div>
+
+    <script>
+        async function generateKey() {
+            const pass = document.getElementById('adminPass').value;
+            const res = await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pass })
+            });
+            const data = await res.json();
+            document.getElementById('genResult').innerText = data.message ? data.message + " -> " + data.key : data.error;
+        }
+
+        async function deleteKey() {
+            const pass = document.getElementById('deletePass').value;
+            const key = document.getElementById('keyToDelete').value;
+            const res = await fetch('/api/delete', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pass, keyToDelete: key })
+            });
+            const data = await res.json();
+            document.getElementById('delResult').innerText = data.message ? data.message : data.error;
+        }
+    </script>
+</body>
+</html>
